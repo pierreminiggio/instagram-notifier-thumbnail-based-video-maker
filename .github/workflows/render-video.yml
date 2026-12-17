@@ -22,6 +22,18 @@ jobs:
       - run: sudo apt update
       - run: sudo apt install ffmpeg
       - run: npm i
+      # Remotion 2 would otherwise use whichever Chrome the runner image ships,
+      # which changes over time. Use one fixed, checksum-verified Chromium.
+      - name: Install Chromium
+        env:
+          CHROMIUM_URL: https://github.com/ungoogled-software/ungoogled-chromium-portablelinux/releases/download/159.0.8154.58-2/ungoogled-chromium-159.0.8154.58-1-x86_64_linux.tar.xz
+          CHROMIUM_SHA256: 763041d3ceeff1271b70575377eb3bd30d72a27bf2edeab2d248a3011de1553b
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/chromium.tar.xz" "$CHROMIUM_URL"
+          echo "$CHROMIUM_SHA256  $RUNNER_TEMP/chromium.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/chromium"
+          tar xf "$RUNNER_TEMP/chromium.tar.xz" -C "$RUNNER_TEMP/chromium" --strip-components=1
+          echo "PUPPETEER_EXECUTABLE_PATH=$RUNNER_TEMP/chromium/chrome" >> "$GITHUB_ENV"
       - run: npm run test:unit
       - run: echo $WORKFLOW_INPUT > props.json
         env:
