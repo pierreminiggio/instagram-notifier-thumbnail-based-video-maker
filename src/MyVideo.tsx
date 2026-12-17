@@ -108,7 +108,19 @@ export const MyVideo: React.FC<MyVideoProps> = ({thumbnail, title}: MyVideoProps
 	), 0)
 
 	return (
-		<>
+		// Clips whatever sits or slides outside the story. Without this, the
+		// overflow ends up in the video and makes it wider than 9:16.
+		<div
+			style={{
+				position: 'absolute',
+				top: 0,
+				left: 0,
+				width: '100%',
+				height: '100%',
+				overflow: 'hidden',
+				backgroundColor: '#000000',
+			}}
+		>
 			<Sequence
 				from={newTextStartFrame}
 				durationInFrames={durationInFrames}
@@ -127,6 +139,12 @@ export const MyVideo: React.FC<MyVideoProps> = ({thumbnail, title}: MyVideoProps
 				<Img
 					src={thumbnail}
 					style={{
+						position: 'absolute',
+						width: '100%',
+						height: '100%',
+						objectFit: 'cover',
+						// Hides the faded edges that the blur creates
+						transform: 'scale(1.1)',
 						opacity: backgroundOpacity,
 						filter: 'blur(50px)'
 					}}
@@ -268,6 +286,6 @@ export const MyVideo: React.FC<MyVideoProps> = ({thumbnail, title}: MyVideoProps
 			>
 				<Audio src={space} volume={audioVolume} />
 			</Sequence>
-		</>
+		</div>
 	);
 };
